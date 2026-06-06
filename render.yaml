@@ -1,0 +1,47 @@
+# render.yaml — Render Blueprint (Infrastructure as Code)
+# Deploy with: https://render.com/deploy → connect your GitHub repo
+#
+# This deploys TWO services:
+#   1. Streamlit UI  (web browser interface)
+#   2. FastAPI       (REST API for programmatic access)
+#
+# You only need ONE of them — delete the other if you want.
+
+services:
+  # ── Streamlit Web UI ──
+  - type: web
+    name: tag-intelligence-ui
+    runtime: python
+    plan: free                # free tier works fine
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run streamlit_app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true --server.enableCORS false --server.enableXsrfProtection false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: GROQ_API_KEY
+        sync: false           # marked as secret — never logged, never exposed
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_MODEL
+        value: llama-3.3-70b-versatile
+
+  # ── FastAPI REST API (optional — delete if you only want the UI) ──
+  - type: web
+    name: tag-intelligence-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_MODEL
+        value: llama-3.3-70b-versatile
